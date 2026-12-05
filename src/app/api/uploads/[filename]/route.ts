@@ -1,8 +1,7 @@
 import { readFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
-
-const SAFE_FILENAME = /^[a-z0-9-]+\.(jpg|png|webp)$/i;
+import { SAFE_UPLOAD_FILENAME, getUploadDir } from "@/lib/uploads";
 
 const MIME_MAP: Record<string, string> = {
   jpg: "image/jpeg",
@@ -15,14 +14,11 @@ export async function GET(
   context: { params: Promise<{ filename: string }> }
 ) {
   const { filename } = await context.params;
-  if (!SAFE_FILENAME.test(filename)) {
+  if (!SAFE_UPLOAD_FILENAME.test(filename)) {
     return new NextResponse("Not found", { status: 404 });
   }
 
-  const uploadDir = path.resolve(
-    /*turbopackIgnore: true*/ process.cwd(),
-    process.env.UPLOAD_DIR || "uploads"
-  );
+  const uploadDir = getUploadDir();
   const fullPath = path.join(/*turbopackIgnore: true*/ uploadDir, filename);
 
   if (!fullPath.startsWith(uploadDir)) {
@@ -37,6 +33,8 @@ export async function GET(
       headers: {
         "Content-Type": MIME_MAP[ext] ?? "application/octet-stream",
         "Cache-Control": "public, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
       },
     });
   } catch {

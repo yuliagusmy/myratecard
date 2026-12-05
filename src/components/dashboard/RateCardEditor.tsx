@@ -20,6 +20,7 @@ import {
   Palette,
   Plus,
   Save,
+  Shield,
   Tag,
   Trash2,
   TrendingUp,
@@ -46,6 +47,7 @@ interface RateCardEditorProps {
   initialData: RateCardData;
   userEmail: string;
   userName: string;
+  isAdmin?: boolean;
 }
 
 type EditorTab = "profile" | "theme" | "insights" | "pricing" | "management";
@@ -68,6 +70,7 @@ export default function RateCardEditor({
   initialData,
   userEmail,
   userName,
+  isAdmin = false,
 }: RateCardEditorProps) {
   const router = useRouter();
   const [form, setForm] = useState<RateCardData>(initialData);
@@ -344,6 +347,16 @@ export default function RateCardEditor({
                     : "Tersimpan"}
               </span>
             </button>
+
+            {isAdmin ? (
+              <Link
+                href="/admin"
+                className="min-h-[38px] px-3 py-1.5 bg-[#EAF3EE] hover:bg-[#D6EBDF] text-[#0F5132] border border-[#B7D7C5] rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
+              >
+                <Shield size={14} />
+                <span>Admin</span>
+              </Link>
+            ) : null}
 
             <button
               type="button"

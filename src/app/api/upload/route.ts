@@ -4,6 +4,8 @@ import path from "path";
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { getUploadDir } from "@/lib/uploads";
 
 const MAX_BYTES = 3 * 1024 * 1024; // 3MB
 
@@ -38,6 +40,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Silakan login terlebih dahulu." }, { status: 401 });
   }
 
+  const rateLimit = checkRateLimit(`upload:${session.user.id}`, 10, 10 * 60 * 1000);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Terlalu banyak percobaan upload foto. Coba lagi dalam beberapa menit." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateLimit.retryAfterSec) },
+      }
+    );
+  }
+
   let formData: FormData;
   try {
     formData = await request.formData();
@@ -66,10 +79,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const uploadDir = path.resolve(
-    /*turbopackIgnore: true*/ process.cwd(),
-    process.env.UPLOAD_DIR || "uploads"
-  );
+  const uploadDir = getUploadDir();
   const filename = `${Date.now().toString(36)}-${crypto.randomBytes(8).toString("hex")}.${ext}`;
 
   try {

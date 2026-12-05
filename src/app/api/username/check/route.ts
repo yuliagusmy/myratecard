@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { checkUsernameAvailability } from "@/lib/rate-card-service";
 
 export async function GET(request: NextRequest) {
@@ -12,6 +13,25 @@ export async function GET(request: NextRequest) {
     userId = session?.user?.id;
   } catch {
     userId = undefined;
+  }
+
+  const rateLimit = checkRateLimit(
+    `username:${userId || getClientIp(request)}`,
+    45,
+    60 * 1000
+  );
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        available: false,
+        reason: "Terlalu banyak pengecekan username. Coba lagi sebentar.",
+        normalized: username,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateLimit.retryAfterSec) },
+      }
+    );
   }
 
   try {

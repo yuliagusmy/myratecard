@@ -9,6 +9,20 @@ const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
 
 export const isGoogleAuthConfigured = Boolean(googleClientId && googleClientSecret);
 
+const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+const authSecret = process.env.BETTER_AUTH_SECRET?.trim();
+if (
+  process.env.NODE_ENV === "production" &&
+  !isBuildPhase &&
+  (!authSecret || authSecret.length < 32)
+) {
+  throw new Error("BETTER_AUTH_SECRET wajib diisi (minimal 32 karakter) di production.");
+}
+
+export const isEmailAuthEnabled =
+  process.env.ENABLE_EMAIL_AUTH === "true" ||
+  (!isGoogleAuthConfigured && process.env.NODE_ENV !== "production");
+
 const trustedOrigins = [
   "http://localhost:3000",
   "https://myratecard.web.id",
@@ -20,7 +34,7 @@ const trustedOrigins = [
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
   secret:
-    process.env.BETTER_AUTH_SECRET ||
+    authSecret ||
     "dev-only-insecure-secret-change-in-production-32chars",
   trustedOrigins,
   database: drizzleAdapter(db, {
@@ -28,7 +42,7 @@ export const auth = betterAuth({
     schema,
   }),
   emailAndPassword: {
-    enabled: true,
+    enabled: isEmailAuthEnabled,
     minPasswordLength: 8,
   },
   socialProviders: isGoogleAuthConfigured

@@ -58,6 +58,31 @@ export const RESERVED_USERNAMES = new Set([
 
 export const USERNAME_REGEX = /^[a-z0-9](?:[a-z0-9._-]{1,28}[a-z0-9])?$/;
 
+function isSafeHttpUrl(val: string): boolean {
+  try {
+    const parsed = new URL(val);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function isSafeAvatarUrl(val: string): boolean {
+  if (!val) return true;
+  if (/^\/api\/uploads\/[a-z0-9-]+\.(jpg|png|webp)$/i.test(val)) {
+    return true;
+  }
+  if (val.startsWith("/images/") && !val.includes("..") && !val.includes("\\")) {
+    return true;
+  }
+  return isSafeHttpUrl(val);
+}
+
+function isSafeSocialInput(val: string): boolean {
+  if (!val) return true;
+  return !/^(javascript|data|vbscript):/i.test(val);
+}
+
 export const rateCardMetricSchema = z.object({
   id: z.string().min(1).max(60),
   value: z.string().trim().min(1, "Nilai metrik wajib diisi").max(40),
@@ -70,7 +95,11 @@ export const verifiedReelSchema = z.object({
   title: z.string().trim().min(1).max(120),
   brand: z.string().trim().min(1).max(80),
   metric: z.string().trim().min(1).max(60),
-  url: z.string().trim().url("URL konten harus valid (diawali https://)").max(300),
+  url: z
+    .string()
+    .trim()
+    .max(300)
+    .refine(isSafeHttpUrl, "URL konten harus diawali https:// atau http://"),
   category: z.string().trim().max(40).default("Konten"),
 });
 
@@ -125,13 +154,28 @@ export const rateCardPayloadSchema = z.object({
   creatorName: z.string().trim().min(1, "Nama kreator wajib diisi").max(100),
   creatorRole: z.string().trim().max(120).default("Content Creator & KOL"),
   location: z.string().trim().max(100).default("Indonesia"),
-  avatarUrl: z.string().trim().max(500).default(""),
+  avatarUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .default("")
+    .refine(isSafeAvatarUrl, "URL foto profil tidak valid."),
   about: z.string().trim().max(1000).default(""),
   audienceStrength: z.string().trim().max(500).default(""),
   instagramHandle: z.string().trim().max(60).default(""),
-  instagramUrl: z.string().trim().max(250).default(""),
+  instagramUrl: z
+    .string()
+    .trim()
+    .max(250)
+    .default("")
+    .refine(isSafeSocialInput, "URL media sosial tidak valid."),
   tiktokHandle: z.string().trim().max(60).default(""),
-  tiktokUrl: z.string().trim().max(250).default(""),
+  tiktokUrl: z
+    .string()
+    .trim()
+    .max(250)
+    .default("")
+    .refine(isSafeSocialInput, "URL media sosial tidak valid."),
   tiktokProof: z.string().trim().max(140).default(""),
   threadsFollowers: z.string().trim().max(40).default(""),
   stableViewsRange: z.string().trim().max(80).default(""),

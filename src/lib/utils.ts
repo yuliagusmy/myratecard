@@ -37,10 +37,51 @@ export function sanitizeWhatsappNumber(raw: string): string {
   return digits;
 }
 
+export function sanitizeNextPath(raw?: string | null): string {
+  if (!raw) return "/dashboard";
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
+    return "/dashboard";
+  }
+  return trimmed;
+}
+
+export function safeExternalUrl(raw?: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function isSafeAvatarSrc(raw?: string | null): boolean {
+  if (!raw) return true;
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  if (/^\/api\/uploads\/[a-z0-9-]+\.(jpg|png|webp)$/i.test(trimmed)) {
+    return true;
+  }
+  if (trimmed.startsWith("/images/") && !trimmed.includes("..") && !trimmed.includes("\\")) {
+    return true;
+  }
+  return safeExternalUrl(trimmed) !== null;
+}
+
 export function normalizeSocialUrl(url: string, platform: "instagram" | "tiktok", handle: string): string {
   const trimmed = url.trim();
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-    return trimmed;
+  const safeDirect = safeExternalUrl(trimmed);
+  if (safeDirect) {
+    return safeDirect;
+  }
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) {
+    return "";
   }
   const cleanHandle = handle.trim().replace(/^@+/, "");
   if (!cleanHandle) return "";

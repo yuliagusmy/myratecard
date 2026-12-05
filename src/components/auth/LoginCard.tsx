@@ -6,16 +6,22 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, Loader2, Lock, Mail } from "lucide-react";
 import { BrandMark, GoogleIcon } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
+import { sanitizeNextPath } from "@/lib/utils";
 
 interface LoginCardProps {
   googleEnabled: boolean;
+  emailEnabled: boolean;
   nextPath: string;
 }
 
-export default function LoginCard({ googleEnabled, nextPath }: LoginCardProps) {
+export default function LoginCard({
+  googleEnabled,
+  emailEnabled,
+  nextPath,
+}: LoginCardProps) {
   const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [showEmailForm, setShowEmailForm] = useState(!googleEnabled);
+  const [showEmailForm, setShowEmailForm] = useState(!googleEnabled && emailEnabled);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,7 +29,7 @@ export default function LoginCard({ googleEnabled, nextPath }: LoginCardProps) {
   const [loadingEmail, setLoadingEmail] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const safeCallback = nextPath.startsWith("/") ? nextPath : "/dashboard";
+  const safeCallback = sanitizeNextPath(nextPath);
 
   const handleGoogleSignIn = async () => {
     setError(null);
@@ -120,31 +126,38 @@ export default function LoginCard({ googleEnabled, nextPath }: LoginCardProps) {
 
           <div className="mt-6 space-y-4">
             {googleEnabled ? (
-              <button
-                type="button"
-                disabled={loadingGoogle}
-                onClick={handleGoogleSignIn}
-                className="w-full min-h-[48px] px-4 py-3 bg-[#141413] hover:bg-[#2B2B28] disabled:opacity-60 text-white font-bold text-sm rounded-xl inline-flex items-center justify-center gap-2.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5132] focus-visible:ring-offset-2"
-              >
-                {loadingGoogle ? (
-                  <Loader2 size={18} className="animate-spin" />
-                ) : (
-                  <GoogleIcon size={18} />
-                )}
-                <span>
-                  {loadingGoogle ? "Mengarahkan ke Google..." : "Lanjutkan dengan Google"}
-                </span>
-              </button>
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  disabled={loadingGoogle}
+                  onClick={handleGoogleSignIn}
+                  className="w-full min-h-[48px] px-4 py-3 bg-[#141413] hover:bg-[#2B2B28] disabled:opacity-60 text-white font-bold text-sm rounded-xl inline-flex items-center justify-center gap-2.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5132] focus-visible:ring-offset-2"
+                >
+                  {loadingGoogle ? (
+                    <Loader2 size={18} className="animate-spin" />
+                  ) : (
+                    <GoogleIcon size={18} />
+                  )}
+                  <span>
+                    {loadingGoogle ? "Mengarahkan ke Google..." : "Lanjutkan dengan Google"}
+                  </span>
+                </button>
+                {!emailEnabled ? (
+                  <p className="text-xs text-[#4A4A46] text-center leading-relaxed">
+                    Gunakan akun Google untuk masuk atau membuat rate card baru.
+                  </p>
+                ) : null}
+              </div>
             ) : (
               <div className="p-3.5 rounded-xl bg-[#FEF4E6] border border-[#E6C79C] text-[#5C3A0B] text-xs leading-relaxed">
                 <strong>Info Server:</strong> Tombol login Google akan aktif otomatis setelah{" "}
                 <code className="font-mono bg-white/70 px-1 rounded">GOOGLE_CLIENT_ID</code> dan{" "}
                 <code className="font-mono bg-white/70 px-1 rounded">GOOGLE_CLIENT_SECRET</code>{" "}
-                diisi di <code className="font-mono bg-white/70 px-1 rounded">.env</code>. Sementara kamu bisa memakai login email di bawah.
+                diisi di <code className="font-mono bg-white/70 px-1 rounded">.env</code>.
               </div>
             )}
 
-            {googleEnabled ? (
+            {googleEnabled && emailEnabled ? (
               <div className="text-center">
                 <button
                   type="button"
@@ -158,7 +171,7 @@ export default function LoginCard({ googleEnabled, nextPath }: LoginCardProps) {
               </div>
             ) : null}
 
-            {showEmailForm ? (
+            {emailEnabled && showEmailForm ? (
               <form
                 onSubmit={handleEmailSubmit}
                 className="pt-4 border-t border-[#E6E2D8] space-y-3.5"

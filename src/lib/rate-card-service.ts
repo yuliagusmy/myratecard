@@ -3,6 +3,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { db, isDatabaseConfigured } from "@/db";
 import { rateCard } from "@/db/schema";
 import { createStarterRateCard, DEMO_RATE_CARD } from "@/lib/presets";
+import { deleteLocalUploadFile } from "@/lib/uploads";
 import { slugifyUsername } from "@/lib/utils";
 import {
   RESERVED_USERNAMES,
@@ -54,7 +55,8 @@ export async function getPublicRateCardByUsername(
 
 export async function getRateCardForOwner(
   rawUsername: string,
-  viewerUserId?: string | null
+  viewerUserId?: string | null,
+  allowDraft = false
 ): Promise<RateCardData | null> {
   const normalized = rawUsername.trim().toLowerCase().replace(/^@+/, "");
   if (!normalized) return null;
@@ -76,7 +78,7 @@ export async function getRateCardForOwner(
 
     const row = rows[0];
     if (!row) return null;
-    if (!row.isPublished && row.userId !== viewerUserId) {
+    if (!row.isPublished && !allowDraft && row.userId !== viewerUserId) {
       return null;
     }
     return {
@@ -246,10 +248,12 @@ export async function saveRateCardForUser(
   };
 
   const existing = await db
-    .select({ id: rateCard.id })
+    .select({ id: rateCard.id, avatarUrl: rateCard.avatarUrl })
     .from(rateCard)
     .where(eq(rateCard.userId, userId))
     .limit(1);
+
+  const oldAvatarUrl = existing[0]?.avatarUrl;
 
   if (existing[0]) {
     await db
@@ -265,6 +269,21 @@ export async function saveRateCardForUser(
         updatedAt: new Date(),
       })
       .where(eq(rateCard.userId, userId));
+
+    if (
+      oldAvatarUrl &&
+      oldAvatarUrl !== normalizedPayload.avatarUrl &&
+      oldAvatarUrl.startsWith("/api/uploads/")
+    ) {
+      const stillReferenced = await db
+        .select({ id: rateCard.id })
+        .from(rateCard)
+        .where(and(eq(rateCard.avatarUrl, oldAvatarUrl), ne(rateCard.userId, userId)))
+        .limit(1);
+      if (stillReferenced.length === 0) {
+        await deleteLocalUploadFile(oldAvatarUrl);
+      }
+    }
   } else {
     await db.insert(rateCard).values({
       id: crypto.randomUUID(),

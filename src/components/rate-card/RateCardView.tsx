@@ -27,7 +27,9 @@ import {
   formatAddonDisplayPrice,
   formatRupiah,
   getInitials,
+  isSafeAvatarSrc,
   normalizeSocialUrl,
+  safeExternalUrl,
   sanitizeWhatsappNumber,
 } from "@/lib/utils";
 import { BrandMark, InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
@@ -321,7 +323,7 @@ export default function RateCardView({
                   </div>
 
                   <div className={cn("relative aspect-[4/5] w-full overflow-hidden flex items-center justify-center", theme.photoBackdrop)}>
-                    {data.avatarUrl ? (
+                    {data.avatarUrl && isSafeAvatarSrc(data.avatarUrl) ? (
                       <img
                         src={data.avatarUrl}
                         alt={data.creatorName}
@@ -564,11 +566,13 @@ export default function RateCardView({
                       className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                     >
                       {data.verifiedReels.map((reel) => {
-                        const isTikTok = reel.url.includes("tiktok.com");
+                        const safeUrl = safeExternalUrl(reel.url);
+                        if (!safeUrl) return null;
+                        const isTikTok = safeUrl.includes("tiktok.com");
                         return (
                           <a
                             key={reel.id}
-                            href={reel.url}
+                            href={safeUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className={cn(

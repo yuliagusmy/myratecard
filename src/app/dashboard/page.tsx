@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import RateCardEditor from "@/components/dashboard/RateCardEditor";
+import { isAdminEmail } from "@/lib/admin";
 import { auth } from "@/lib/auth";
 import { getOrCreateRateCardForUser } from "@/lib/rate-card-service";
 
@@ -48,6 +49,7 @@ export default async function DashboardPage() {
       initialData={rateCard}
       userEmail={session.user.email}
       userName={session.user.name || rateCard.creatorName}
+      isAdmin={isAdminEmail(session.user.email)}
     />
   );
 }

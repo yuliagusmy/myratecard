@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 import {
   getOrCreateRateCardForUser,
   saveRateCardForUser,
@@ -28,6 +29,17 @@ export async function PUT(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) {
     return NextResponse.json({ error: "Silakan login terlebih dahulu." }, { status: 401 });
+  }
+
+  const rateLimit = checkRateLimit(`save:${session.user.id}`, 30, 5 * 60 * 1000);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Terlalu sering menyimpan perubahan. Tunggu sebentar ya." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateLimit.retryAfterSec) },
+      }
+    );
   }
 
   let body: unknown;

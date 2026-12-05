@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { isAdminEmail } from "@/lib/admin";
 import {
   getPublicRateCardByUsername,
   getRateCardForOwner,
@@ -49,16 +50,19 @@ export default async function PublicRateCardPage(props: {
   const normalized = username.trim().toLowerCase().replace(/^@+/, "");
 
   let viewerUserId: string | null = null;
+  let allowDraft = false;
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
     });
     viewerUserId = session?.user?.id ?? null;
+    allowDraft = isAdminEmail(session?.user?.email);
   } catch {
     viewerUserId = null;
+    allowDraft = false;
   }
 
-  const data = await getRateCardForOwner(normalized, viewerUserId);
+  const data = await getRateCardForOwner(normalized, viewerUserId, allowDraft);
   if (!data) {
     notFound();
   }

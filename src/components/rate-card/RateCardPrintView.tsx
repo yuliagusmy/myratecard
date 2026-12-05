@@ -11,6 +11,7 @@ import {
   formatRupiah,
   getDisplayHost,
   getInitials,
+  isSafeAvatarSrc,
   sanitizeWhatsappNumber,
 } from "@/lib/utils";
 
@@ -138,7 +139,7 @@ export default function RateCardPrintView({
                     </div>
 
                     <div className="w-full h-[210px] rounded-xl overflow-hidden bg-black/10 flex items-center justify-center">
-                      {data.avatarUrl ? (
+                      {data.avatarUrl && isSafeAvatarSrc(data.avatarUrl) ? (
                         <img
                           src={data.avatarUrl}
                           alt={data.creatorName}
