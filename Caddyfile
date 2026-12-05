@@ -1,0 +1,8 @@
+myratecard.web.id {
+    encode zstd gzip
+    reverse_proxy app:3000
+}
+
+www.myratecard.web.id {
+    redir https://myratecard.web.id{uri} permanent
+}

@@ -1,0 +1,67 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { auth } from "@/lib/auth";
+import {
+  getPublicRateCardByUsername,
+  getRateCardForOwner,
+} from "@/lib/rate-card-service";
+import RateCardView from "@/components/rate-card/RateCardView";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(props: {
+  params: Promise<{ username: string }>;
+}): Promise<Metadata> {
+  const { username } = await props.params;
+  const data = await getPublicRateCardByUsername(username);
+
+  if (!data) {
+    return {
+      title: "Halaman Tidak Ditemukan",
+    };
+  }
+
+  const metricHighlight = data.metrics
+    .slice(0, 2)
+    .map((m) => `${m.value} ${m.label}`)
+    .join(" | ");
+
+  return {
+    title: `${data.creatorName} (${data.instagramHandle || `@${data.username}`}) - Rate Card ${data.year}`,
+    description:
+      data.about ||
+      `Media Kit & Rate Card resmi ${data.creatorName}. ${metricHighlight}`,
+    openGraph: {
+      title: `${data.creatorName} - Media Kit & Rate Card ${data.year}`,
+      description:
+        data.about ||
+        `Lihat daftar layanan, paket bundling, dan kalkulator estimasi ${data.creatorName}.`,
+      type: "profile",
+    },
+  };
+}
+
+export default async function PublicRateCardPage(props: {
+  params: Promise<{ username: string }>;
+}) {
+  const { username } = await props.params;
+  const normalized = username.trim().toLowerCase().replace(/^@+/, "");
+
+  let viewerUserId: string | null = null;
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+    viewerUserId = session?.user?.id ?? null;
+  } catch {
+    viewerUserId = null;
+  }
+
+  const data = await getRateCardForOwner(normalized, viewerUserId);
+  if (!data) {
+    notFound();
+  }
+
+  return <RateCardView data={data} isDemo={normalized === "demo"} />;
+}
