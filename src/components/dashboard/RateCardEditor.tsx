@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { NICHE_PRESETS, createStarterRateCard } from "@/lib/presets";
-import { THEME_LIST } from "@/lib/themes";
+import { THEME_LIST, THEME_MOOD_LABELS, type ThemeMood } from "@/lib/themes";
 import {
   cn,
   createClientId,
@@ -84,6 +84,7 @@ export default function RateCardEditor({
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [themeMoodFilter, setThemeMoodFilter] = useState<"all" | ThemeMood>("all");
   const [newCollab, setNewCollab] = useState("");
   const [newTerm, setNewTerm] = useState("");
   const [checkedUsernameResult, setCheckedUsernameResult] = useState<{
@@ -761,78 +762,157 @@ export default function RateCardEditor({
         {activeTab === "theme" ? (
           <div className="space-y-6">
             <div className="bg-white border border-[#D4CFC4] rounded-2xl p-5 sm:p-6 space-y-5">
-              <div>
-                <h2 className="text-base font-extrabold">Pilih Tema Tampilan KOL</h2>
-                <p className="text-xs sm:text-sm text-[#4A4A46] mt-1">
-                  Tersedia 1 tema default bersih dan 5 tema khusus niche KOL. Kamu bisa ganti tema kapan saja tanpa kehilangan data tarif.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-extrabold">Pilih Tema Tampilan KOL (10 Gaya)</h2>
+                  <p className="text-xs sm:text-sm text-[#4A4A46] mt-1">
+                    Tersedia 1 tema default bersih dan 9 tema gaya serta niche KOL. Kamu bisa ganti tema kapan saja tanpa kehilangan data tarif.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { id: "all", label: `Semua (${THEME_LIST.length})` },
+                      ...(Object.keys(THEME_MOOD_LABELS) as ThemeMood[]).map((moodKey) => ({
+                        id: moodKey,
+                        label: THEME_MOOD_LABELS[moodKey],
+                      })),
+                    ] as { id: "all" | ThemeMood; label: string }[]
+                  ).map((filterItem) => (
+                    <button
+                      key={filterItem.id}
+                      type="button"
+                      onClick={() => setThemeMoodFilter(filterItem.id)}
+                      className={cn(
+                        "min-h-[34px] px-3 py-1 rounded-xl text-xs font-bold border cursor-pointer transition-colors",
+                        themeMoodFilter === filterItem.id
+                          ? "bg-[#141413] text-white border-[#141413]"
+                          : "bg-[#F8F7F4] text-[#4A4A46] border-[#D4CFC4] hover:text-[#141413]"
+                      )}
+                    >
+                      {filterItem.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {THEME_LIST.map((themeItem) => {
+                {THEME_LIST.filter(
+                  (item) => themeMoodFilter === "all" || item.mood === themeMoodFilter
+                ).map((themeItem) => {
                   const selected = form.theme === themeItem.id;
                   return (
-                    <button
+                    <div
                       key={themeItem.id}
-                      type="button"
-                      onClick={() =>
-                        setForm((prev) => ({ ...prev, theme: themeItem.id }))
-                      }
                       className={cn(
-                        "p-4 rounded-2xl text-left transition-all cursor-pointer border-2 space-y-3",
+                        "p-4 rounded-2xl border-2 flex flex-col justify-between gap-3 transition-all",
                         selected
                           ? "border-[#0F5132] bg-[#EAF3EE]/60"
                           : "border-[#D4CFC4] bg-white hover:border-[#141413]"
                       )}
                     >
-                      {/* Mini palette preview */}
-                      <div
-                        className="h-20 rounded-xl p-3 flex flex-col justify-between border border-black/10"
-                        style={{ backgroundColor: themeItem.swatches[0] }}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setForm((prev) => ({ ...prev, theme: themeItem.id }))
+                        }
+                        className="text-left space-y-3 cursor-pointer w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5132] rounded-xl"
                       >
-                        <div className="flex items-center justify-between">
-                          <span
-                            className="px-2 py-0.5 rounded text-[10px] font-mono font-bold"
-                            style={{
-                              backgroundColor: themeItem.swatches[2],
-                              color: themeItem.id === "neobrutalism" || themeItem.id === "tech" ? "#0B0F17" : "#FFFFFF",
-                            }}
-                          >
-                            RATE CARD
-                          </span>
-                          <div className="flex gap-1">
-                            {themeItem.swatches.map((hex, i) => (
-                              <span
-                                key={`${themeItem.id}-sw-${i}`}
-                                className="w-3.5 h-3.5 rounded-full border border-black/20"
-                                style={{ backgroundColor: hex }}
-                              />
-                            ))}
+                        {/* Mini visual DNA preview */}
+                        <div
+                          className={cn(
+                            "h-22 p-3 flex flex-col justify-between border border-black/15",
+                            themeItem.previewRadiusClass,
+                            themeItem.id === "neobrutalism"
+                              ? "border-2 border-black shadow-[3px_3px_0_0_#000]"
+                              : themeItem.id === "pop"
+                                ? "border-2 border-[#1B1D4E] shadow-[3px_3px_0_0_#1B1D4E]"
+                                : themeItem.id === "swiss"
+                                  ? "border border-[#111111]"
+                                  : ""
+                          )}
+                          style={{ backgroundColor: themeItem.swatches[0] }}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span
+                              className={cn(
+                                "px-2 py-0.5 text-[10px] font-mono font-bold",
+                                themeItem.previewRadiusClass === "rounded-none"
+                                  ? "rounded-none"
+                                  : "rounded"
+                              )}
+                              style={{
+                                backgroundColor: themeItem.swatches[2],
+                                color: themeItem.badgeOnSwatchDarkText
+                                  ? "#0B0F17"
+                                  : "#FFFFFF",
+                              }}
+                            >
+                              RATE CARD
+                            </span>
+                            <div className="flex gap-1">
+                              {themeItem.swatches.map((hex, i) => (
+                                <span
+                                  key={`${themeItem.id}-sw-${i}`}
+                                  className="w-3.5 h-3.5 rounded-full border border-black/20"
+                                  style={{ backgroundColor: hex }}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <div
+                              className="h-2.5 w-2/3 rounded-full opacity-85"
+                              style={{ backgroundColor: themeItem.swatches[1] }}
+                            />
+                            <span
+                              className="font-mono text-[9px] font-bold uppercase opacity-75"
+                              style={{ color: themeItem.isDark ? "#F5F1E8" : "#141413" }}
+                            >
+                              {themeItem.heroLayout === "architectural"
+                                ? "GRID"
+                                : themeItem.heroLayout === "editorial-split"
+                                  ? "SPLIT"
+                                  : "STD"}
+                            </span>
                           </div>
                         </div>
-                        <div
-                          className="h-2.5 w-2/3 rounded-full opacity-80"
-                          style={{ backgroundColor: themeItem.swatches[1] }}
-                        />
-                      </div>
 
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-sm font-extrabold">{themeItem.name}</h3>
-                          {selected ? (
-                            <span className="px-2 py-0.5 bg-[#0F5132] text-white text-[10px] font-mono font-bold rounded">
-                              AKTIF
-                            </span>
-                          ) : null}
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className={cn("text-sm font-extrabold", themeItem.headingFont)}>
+                              {themeItem.name}
+                            </h3>
+                            {selected ? (
+                              <span className="px-2 py-0.5 bg-[#0F5132] text-white text-[10px] font-mono font-bold rounded">
+                                AKTIF
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="text-xs font-semibold text-[#0F5132] mt-0.5">
+                            {themeItem.nicheLabel}
+                          </p>
+                          <p className="text-xs text-[#4A4A46] mt-1 leading-relaxed">
+                            {themeItem.tagline}
+                          </p>
                         </div>
-                        <p className="text-xs font-semibold text-[#0F5132] mt-0.5">
-                          {themeItem.nicheLabel}
-                        </p>
-                        <p className="text-xs text-[#4A4A46] mt-1 leading-relaxed">
-                          {themeItem.tagline}
-                        </p>
+                      </button>
+
+                      <div className="pt-2.5 border-t border-[#E6E2D8] flex items-center justify-between gap-2">
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#6B675E]">
+                          {THEME_MOOD_LABELS[themeItem.mood]}
+                        </span>
+                        <Link
+                          href={`/demo?theme=${themeItem.id}`}
+                          target="_blank"
+                          className="text-xs font-bold text-[#141413] hover:text-[#0F5132] inline-flex items-center gap-1"
+                        >
+                          <span>Lihat Demo</span>
+                          <ExternalLink size={12} />
+                        </Link>
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>

@@ -12,6 +12,7 @@ import { THEME_LIST } from "@/lib/themes";
 import { getDonateUrl } from "@/lib/utils";
 import { BrandMark } from "@/components/icons";
 import ThemeShowcaseCard from "@/components/landing/ThemeShowcaseCard";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ const WORKFLOW_STEPS = [
     step: "03",
     title: "Pilih tema yang cocok dengan niche KOL",
     detail:
-      "Gunakan tema Default Clean atau ganti ke Neobrutalism, Beauty & Fashion, Tech & Gaming, Food & Travel, atau Lifestyle & Wellness.",
+      "Tersedia 10 tema siap pakai: Clean Editorial, Neobrutalism, Swiss Grid, Noir Luxury, Atelier Beauty, Pastel Pop, Obsidian Tech, Warm Zine, Matcha Studio, dan Botanical Calm.",
   },
   {
     step: "04",
@@ -163,9 +164,9 @@ export default async function HomePage() {
                 <div className="w-10 h-10 rounded-xl bg-[#EAF3EE] text-[#0F5132] flex items-center justify-center">
                   <Palette size={20} aria-hidden="true" />
                 </div>
-                <h3 className="text-lg font-extrabold">6 Tema Niche KOL + Template Starter</h3>
+                <h3 className="text-lg font-extrabold">10 Tema Niche KOL + Template Starter</h3>
                 <p className="text-sm text-[#4A4A46] leading-relaxed">
-                  Mulai dari Clean Editorial sebagai default, Neobrutalism yang berani, Atelier untuk Beauty &amp; Fashion, Obsidian untuk Tech &amp; Gaming, Warm Zine untuk F&amp;B &amp; Travel, sampai Botanical untuk Wellness.
+                  Mulai dari Clean Editorial, Swiss Grid yang presisi, Noir Luxury yang elegan, Neobrutalism &amp; Pastel Pop yang berani, hingga tema Beauty, Tech, Food, Matcha, dan Wellness.
                 </p>
               </div>
 
@@ -201,7 +202,7 @@ export default async function HomePage() {
                   Pilihan Tema
                 </p>
                 <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                  1 Tema Default + 5 Tema Khusus Niche KOL
+                  1 Tema Default + 9 Tema Gaya &amp; Niche KOL
                 </h2>
               </div>
               <Link
@@ -216,31 +217,54 @@ export default async function HomePage() {
               {THEME_LIST.map((t) => (
                 <div
                   key={t.id}
-                  className="p-5 bg-white border border-[#D4CFC4] rounded-2xl flex flex-col justify-between gap-4"
+                  className="p-4 sm:p-5 bg-white border border-[#D4CFC4] rounded-2xl flex flex-col justify-between gap-4"
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] font-bold text-[#0F5132]">
-                        {t.nicheLabel}
+                  <div className="space-y-3">
+                    <div
+                      className={cn(
+                        "p-3 border border-black/15 flex items-center justify-between gap-2",
+                        t.previewRadiusClass
+                      )}
+                      style={{ backgroundColor: t.swatches[0] }}
+                    >
+                      <span
+                        className={cn(
+                          "px-2 py-0.5 font-mono text-[10px] font-bold uppercase",
+                          t.previewRadiusClass === "rounded-none" ? "rounded-none" : "rounded"
+                        )}
+                        style={{
+                          backgroundColor: t.swatches[2],
+                          color: t.badgeOnSwatchDarkText ? "#0E0D0C" : "#FFFFFF",
+                        }}
+                      >
+                        {t.id === "default" ? "DEFAULT" : t.id.toUpperCase()}
                       </span>
                       <div className="flex items-center gap-1">
                         {t.swatches.map((hex, i) => (
                           <span
                             key={`${t.id}-dot-${i}`}
-                            className="w-4 h-4 rounded-full border border-black/15"
+                            className="w-3.5 h-3.5 rounded-full border border-black/20"
                             style={{ backgroundColor: hex }}
                           />
                         ))}
                       </div>
                     </div>
-                    <h3 className="text-base font-extrabold">{t.name}</h3>
-                    <p className="text-xs sm:text-sm text-[#4A4A46] leading-relaxed">
-                      {t.tagline}
-                    </p>
+
+                    <div>
+                      <span className="font-mono text-[11px] font-bold text-[#0F5132]">
+                        {t.nicheLabel}
+                      </span>
+                      <h3 className={cn("text-base font-extrabold mt-0.5", t.headingFont)}>
+                        {t.name}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[#4A4A46] mt-1 leading-relaxed">
+                        {t.tagline}
+                      </p>
+                    </div>
                   </div>
                   <Link
-                    href="/demo"
-                    className="text-xs font-bold text-[#141413] underline underline-offset-4 hover:text-[#0F5132]"
+                    href={`/demo?theme=${t.id}`}
+                    className="text-xs font-bold text-[#141413] underline underline-offset-4 hover:text-[#0F5132] w-fit"
                   >
                     Lihat di Demo
                   </Link>

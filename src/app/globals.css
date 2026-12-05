@@ -23,6 +23,22 @@ body {
   background-size: 24px 24px;
 }
 
+.bg-spec-dots {
+  background-image: radial-gradient(rgba(34, 211, 238, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-swiss-grid {
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.tabular-price {
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

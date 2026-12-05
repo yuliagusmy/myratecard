@@ -8,6 +8,7 @@ import {
   getRateCardForOwner,
 } from "@/lib/rate-card-service";
 import RateCardView from "@/components/rate-card/RateCardView";
+import { THEME_IDS, type ThemeId } from "@/types/rate-card";
 
 export const dynamic = "force-dynamic";
 
@@ -45,8 +46,10 @@ export async function generateMetadata(props: {
 
 export default async function PublicRateCardPage(props: {
   params: Promise<{ username: string }>;
+  searchParams: Promise<{ theme?: string }>;
 }) {
   const { username } = await props.params;
+  const searchParams = await props.searchParams;
   const normalized = username.trim().toLowerCase().replace(/^@+/, "");
 
   let viewerUserId: string | null = null;
@@ -67,5 +70,18 @@ export default async function PublicRateCardPage(props: {
     notFound();
   }
 
-  return <RateCardView data={data} isDemo={normalized === "demo"} />;
+  const themeOverride =
+    normalized === "demo" &&
+    searchParams.theme &&
+    THEME_IDS.includes(searchParams.theme as ThemeId)
+      ? (searchParams.theme as ThemeId)
+      : undefined;
+
+  return (
+    <RateCardView
+      data={data}
+      isDemo={normalized === "demo"}
+      initialThemeOverride={themeOverride}
+    />
+  );
 }

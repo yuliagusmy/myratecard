@@ -3,9 +3,13 @@ import { z } from "zod";
 export const THEME_IDS = [
   "default",
   "neobrutalism",
+  "swiss",
+  "noir",
   "beauty",
+  "pop",
   "tech",
   "food",
+  "matcha",
   "wellness",
 ] as const;
 

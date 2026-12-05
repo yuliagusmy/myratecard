@@ -16,6 +16,7 @@ import {
   MapPin,
   Palette,
   RotateCcw,
+  Share2,
   ShoppingBag,
   X,
 } from "lucide-react";
@@ -51,6 +52,7 @@ export default function RateCardView({
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [copiedPageUrl, setCopiedPageUrl] = useState(false);
   const [summaryInView, setSummaryInView] = useState(false);
   const proofRailRef = useRef<HTMLDivElement>(null);
 
@@ -215,6 +217,16 @@ export default function RateCardView({
     }
   };
 
+  const handleCopyPageUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedPageUrl(true);
+      setTimeout(() => setCopiedPageUrl(false), 2200);
+    } catch {
+      setCopiedPageUrl(false);
+    }
+  };
+
   const handleDiscussManagement = (packageName: string, priceRange: string) => {
     if (!whatsappClean) return;
     const greetingTarget = data.instagramHandle
@@ -255,14 +267,14 @@ export default function RateCardView({
             "sticky top-0 z-40 border-b backdrop-blur-md",
             theme.isDark
               ? "bg-[#0B0F17]/90 border-[#263248]"
-              : "bg-white/90 border-neutral-200"
+              : "bg-white/95 border-neutral-200"
           )}
         >
-          <div className="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs font-semibold">
+          <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs font-semibold min-w-0 flex-1">
               <Palette size={15} className="shrink-0" />
-              <span>Preview Tema Demo:</span>
-              <div className="flex flex-wrap gap-1.5">
+              <span className="hidden sm:inline shrink-0">Tema:</span>
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {THEME_LIST.map((item) => {
                   const active = item.id === activeThemeId;
                   return (
@@ -271,7 +283,8 @@ export default function RateCardView({
                       type="button"
                       onClick={() => setActiveThemeId(item.id)}
                       className={cn(
-                        "px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer",
+                        "shrink-0 min-h-[34px] px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer",
+                        item.previewRadiusClass === "rounded-none" ? "rounded-none" : "rounded-lg",
                         theme.ringFocus,
                         active
                           ? theme.primaryButton
@@ -280,23 +293,28 @@ export default function RateCardView({
                             : "bg-neutral-100 text-neutral-800 hover:bg-neutral-200 border border-neutral-300"
                       )}
                     >
-                      {item.name}
+                      <span
+                        className="w-2.5 h-2.5 rounded-full border border-black/20 shrink-0"
+                        style={{ backgroundColor: item.swatches[2] }}
+                      />
+                      <span>{item.name}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <Link
                 href="/login"
                 className={cn(
-                  "px-3 py-1.5 text-xs font-bold inline-flex items-center gap-1.5 transition-all",
+                  "min-h-[34px] px-3 py-1.5 text-xs font-bold inline-flex items-center gap-1.5 transition-all",
                   theme.primaryButton,
                   theme.ringFocus
                 )}
               >
-                Buat Rate Card Sendiri
+                <span className="hidden sm:inline">Buat Rate Card Sendiri</span>
+                <span className="sm:hidden">Buat Gratis</span>
               </Link>
             </div>
           </div>
@@ -305,11 +323,34 @@ export default function RateCardView({
 
       <main className="pb-24 md:pb-16">
         {/* HERO & MEDIA KIT */}
-        <section className={cn("py-10 sm:py-14", theme.heroSection)}>
+        <section id="media-kit" className={cn("py-10 sm:py-14 scroll-mt-16", theme.heroSection)}>
           <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8 sm:space-y-10">
+            {theme.heroLayout === "architectural" ? (
+              <div className={cn("pb-3 border-b flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold uppercase tracking-wider", theme.sectionDivider)}>
+                <span>RATE CARD // {data.year}</span>
+                <span>@{data.username}</span>
+                <span>{data.location || "Indonesia"}</span>
+              </div>
+            ) : theme.heroLayout === "editorial-split" ? (
+              <div className={cn("pb-3 border-b flex flex-wrap items-center justify-between gap-2 text-xs font-medium", theme.sectionDivider, theme.mutedText)}>
+                <span className={cn("font-mono uppercase tracking-widest text-[11px] font-bold", theme.eyebrowText)}>
+                  Editorial Media Kit {data.year}
+                </span>
+                <span className="font-mono text-[11px]">
+                  {data.instagramHandle || `@${data.username}`}
+                </span>
+              </div>
+            ) : null}
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 items-center">
               {/* Creator Photo Card */}
-              <div className="lg:col-span-4">
+              <div
+                className={cn(
+                  theme.heroLayout === "editorial-split"
+                    ? "lg:col-span-4 lg:order-2"
+                    : "lg:col-span-4"
+                )}
+              >
                 <div className={cn("max-w-[300px] sm:max-w-[320px] mx-auto p-3.5 sm:p-4", theme.photoFrame)}>
                   <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-current/15">
                     <span className={cn("font-mono text-[11px] font-bold px-2 py-0.5 uppercase", theme.badgeSoft)}>
@@ -346,7 +387,14 @@ export default function RateCardView({
               </div>
 
               {/* Creator Summary & Direct Actions */}
-              <div className="lg:col-span-8 min-w-0 space-y-5">
+              <div
+                className={cn(
+                  "min-w-0 space-y-5",
+                  theme.heroLayout === "editorial-split"
+                    ? "lg:col-span-8 lg:order-1"
+                    : "lg:col-span-8"
+                )}
+              >
                 <div className="inline-flex items-center gap-2">
                   <span className={cn("px-3 py-1 font-mono text-xs font-bold uppercase tracking-wide", theme.badgeSoft)}>
                     Official Rate Card {data.year}
@@ -414,6 +462,23 @@ export default function RateCardView({
                     <span>Lihat / Cetak PDF</span>
                   </Link>
 
+                  <button
+                    type="button"
+                    onClick={handleCopyPageUrl}
+                    className={cn(
+                      "min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer",
+                      theme.secondaryButton,
+                      theme.ringFocus
+                    )}
+                  >
+                    {copiedPageUrl ? (
+                      <Check size={16} className="shrink-0" />
+                    ) : (
+                      <Share2 size={16} className="shrink-0" />
+                    )}
+                    <span>{copiedPageUrl ? "Link Disalin" : "Salin Link"}</span>
+                  </button>
+
                   {igUrl ? (
                     <a
                       href={igUrl}
@@ -466,7 +531,7 @@ export default function RateCardView({
                           isLastHighlight ? theme.metricHighlight : theme.card
                         )}
                       >
-                        <p className="font-mono text-2xl sm:text-3xl font-extrabold tracking-tight leading-none">
+                        <p className="font-mono text-2xl sm:text-3xl font-extrabold tracking-tight leading-none tabular-price">
                           {metric.value}
                         </p>
                         <p className="mt-2 text-xs sm:text-sm font-semibold leading-snug">
@@ -578,6 +643,7 @@ export default function RateCardView({
                             className={cn(
                               "shrink-0 w-[245px] sm:w-[265px] snap-start p-4 flex flex-col justify-between gap-3 transition-all",
                               theme.cardMuted,
+                              theme.cardHover,
                               theme.ringFocus
                             )}
                           >
@@ -612,12 +678,69 @@ export default function RateCardView({
                 ) : null}
               </div>
             ) : null}
+
+            {/* Quick Section Jump Bar */}
+            <nav
+              aria-label="Navigasi cepat bagian rate card"
+              className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {data.singleServices.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => scrollToElement("layanan-satuan")}
+                  className={cn(
+                    "shrink-0 min-h-[38px] px-3.5 py-1.5 text-xs font-bold cursor-pointer transition-all",
+                    theme.secondaryButton,
+                    theme.ringFocus
+                  )}
+                >
+                  01 Satuan
+                </button>
+              ) : null}
+              {data.bundles.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => scrollToElement("paket-bundling")}
+                  className={cn(
+                    "shrink-0 min-h-[38px] px-3.5 py-1.5 text-xs font-bold cursor-pointer transition-all",
+                    theme.secondaryButton,
+                    theme.ringFocus
+                  )}
+                >
+                  02 Paket Bundling
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => scrollToElement("estimator")}
+                className={cn(
+                  "shrink-0 min-h-[38px] px-3.5 py-1.5 text-xs font-bold cursor-pointer transition-all",
+                  theme.secondaryButton,
+                  theme.ringFocus
+                )}
+              >
+                03 Add-Ons &amp; Hitung
+              </button>
+              {data.showManagement && data.managementPackages.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => scrollToElement("retainer")}
+                  className={cn(
+                    "shrink-0 min-h-[38px] px-3.5 py-1.5 text-xs font-bold cursor-pointer transition-all",
+                    theme.secondaryButton,
+                    theme.ringFocus
+                  )}
+                >
+                  04 Jasa Retainer
+                </button>
+              ) : null}
+            </nav>
           </div>
         </section>
 
         {/* 01 / LAYANAN SATUAN */}
         {data.singleServices.length > 0 ? (
-          <section className={cn("py-10 sm:py-14", theme.sectionAlt, theme.sectionDivider)}>
+          <section id="layanan-satuan" className={cn("py-10 sm:py-14 scroll-mt-16", theme.sectionAlt, theme.sectionDivider)}>
             <div className="max-w-6xl mx-auto px-4 sm:px-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 sm:mb-8">
                 <div>
@@ -644,7 +767,7 @@ export default function RateCardView({
                       onClick={() => handleSelectItem(service.id)}
                       className={cn(
                         "w-full min-h-[60px] p-4 sm:px-5 flex items-center justify-between gap-3 text-left transition-all cursor-pointer",
-                        isSelected ? theme.cardSelected : theme.card,
+                        isSelected ? theme.cardSelected : cn(theme.card, theme.cardHover),
                         theme.ringFocus
                       )}
                     >
@@ -677,7 +800,7 @@ export default function RateCardView({
                         </div>
                       </div>
 
-                      <span className={cn("shrink-0 px-3 py-1.5 font-mono text-xs sm:text-sm font-bold", theme.badgePrice)}>
+                      <span className={cn("shrink-0 px-3 py-1.5 font-mono text-xs sm:text-sm font-bold tabular-price", theme.badgePrice)}>
                         {formatRupiah(service.price)}
                       </span>
                     </button>
@@ -690,7 +813,7 @@ export default function RateCardView({
 
         {/* 02 / PAKET BUNDLING */}
         {data.bundles.length > 0 ? (
-          <section className={cn("py-10 sm:py-14", theme.sectionMain, theme.sectionDivider)}>
+          <section id="paket-bundling" className={cn("py-10 sm:py-14 scroll-mt-16", theme.sectionMain, theme.sectionDivider)}>
             <div className="max-w-6xl mx-auto px-4 sm:px-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 sm:mb-8">
                 <div>
@@ -751,7 +874,7 @@ export default function RateCardView({
                         </div>
 
                         <div className="mb-4">
-                          <p className={cn("font-mono text-2xl sm:text-3xl font-extrabold leading-none", theme.bodyText)}>
+                          <p className={cn("font-mono text-2xl sm:text-3xl font-extrabold leading-none tabular-price", theme.bodyText)}>
                             {formatRupiah(bundle.price)}
                           </p>
                           {savings > 0 && bundle.normalPrice ? (
@@ -836,11 +959,11 @@ export default function RateCardView({
                           onClick={() => handleToggleAddon(addon.id)}
                           className={cn(
                             "w-full min-h-[60px] p-4 text-left flex items-start justify-between gap-3 transition-all",
-                            included
-                              ? cn(theme.cardMuted, "opacity-80 cursor-not-allowed")
-                              : checked
-                                ? cn(theme.cardSelected, "cursor-pointer")
-                                : cn(theme.card, "cursor-pointer"),
+                              included
+                                ? cn(theme.cardMuted, "opacity-80 cursor-not-allowed")
+                                : checked
+                                  ? cn(theme.cardSelected, "cursor-pointer")
+                                  : cn(theme.card, theme.cardHover, "cursor-pointer"),
                             theme.ringFocus
                           )}
                         >
@@ -960,7 +1083,7 @@ export default function RateCardView({
                         <span className={cn("font-mono text-xs font-bold uppercase", theme.eyebrowText)}>
                           Total Estimasi
                         </span>
-                        <span className={cn("font-mono text-2xl sm:text-3xl font-extrabold", theme.bodyText)}>
+                        <span className={cn("font-mono text-2xl sm:text-3xl font-extrabold tabular-price", theme.bodyText)}>
                           {formatRupiah(grandTotal)}
                         </span>
                       </div>
@@ -1073,7 +1196,7 @@ export default function RateCardView({
 
         {/* 04 / OPTIONAL MANAGEMENT / RETAINER PACKAGES */}
         {data.showManagement && data.managementPackages.length > 0 ? (
-          <section className={cn("py-10 sm:py-14", theme.sectionMain, theme.sectionDivider)}>
+          <section id="retainer" className={cn("py-10 sm:py-14 scroll-mt-16", theme.sectionMain, theme.sectionDivider)}>
             <div className="max-w-6xl mx-auto px-4 sm:px-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 sm:mb-8">
                 <div>
@@ -1203,19 +1326,33 @@ export default function RateCardView({
                   {selectedItem.name}
                   {activeAddons.length > 0 ? ` (+${activeAddons.length} Add-on)` : ""}
                 </p>
-                <p className={cn("font-mono text-base sm:text-lg font-extrabold leading-tight", theme.bodyText)}>
+                <p className={cn("font-mono text-base sm:text-lg font-extrabold leading-tight tabular-price", theme.bodyText)}>
                   {formatRupiah(grandTotal)}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              {whatsappClean ? (
+                <button
+                  type="button"
+                  onClick={handleWhatsAppBooking}
+                  className={cn(
+                    "min-h-[42px] px-3.5 py-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer",
+                    theme.whatsappButton,
+                    theme.ringFocus
+                  )}
+                >
+                  <WhatsAppIcon size={14} className="shrink-0" />
+                  <span>WA</span>
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => scrollToElement("estimator-summary")}
                 className={cn(
-                  "min-h-[42px] px-3.5 py-2 text-xs font-bold inline-flex items-center gap-1 cursor-pointer",
-                  theme.whatsappButton,
+                  "min-h-[42px] px-3 py-2 text-xs font-bold inline-flex items-center gap-1 cursor-pointer",
+                  whatsappClean ? theme.secondaryButton : theme.whatsappButton,
                   theme.ringFocus
                 )}
               >

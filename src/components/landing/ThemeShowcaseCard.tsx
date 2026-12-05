@@ -46,6 +46,30 @@ const PREVIEW_SAMPLES: Record<
     singleName: "IG Reels Collab + TikTok",
     singlePrice: 325000,
   },
+  swiss: {
+    name: "Bagas Mahendra",
+    handle: "@bagas.design",
+    role: "Creative Director & Design Educator",
+    location: "Jakarta Pusat",
+    followers: "41.2K+",
+    avgViews: "22.5K+",
+    pkgName: "Brand Integration Pack",
+    pkgPrice: 1500000,
+    singleName: "Carousel Breakdown + Story",
+    singlePrice: 650000,
+  },
+  noir: {
+    name: "Aurelia Tan",
+    handle: "@aureliatan",
+    role: "Luxury Fashion & Editorial Talent",
+    location: "Jakarta Selatan",
+    followers: "64.8K+",
+    avgViews: "38.0K+",
+    pkgName: "Atelier Campaign Suite",
+    pkgPrice: 2800000,
+    singleName: "Editorial Reels + Styling",
+    singlePrice: 1400000,
+  },
   beauty: {
     name: "Clara Wijaya",
     handle: "@claraglow",
@@ -57,6 +81,18 @@ const PREVIEW_SAMPLES: Record<
     pkgPrice: 950000,
     singleName: "GRWM / Honest Review Reels",
     singlePrice: 450000,
+  },
+  pop: {
+    name: "Kezia Naomi",
+    handle: "@kezianaomi",
+    role: "Daily Vlog & K-Beauty Creator",
+    location: "Tangerang Selatan",
+    followers: "24.1K+",
+    avgViews: "21.0K+",
+    pkgName: "K-Glow Launch Bundle",
+    pkgPrice: 780000,
+    singleName: "TikTok & Reels Lip Swatch",
+    singlePrice: 360000,
   },
   tech: {
     name: "Dimas Aditya",
@@ -82,6 +118,18 @@ const PREVIEW_SAMPLES: Record<
     singleName: "Food Review Visit Reels",
     singlePrice: 375000,
   },
+  matcha: {
+    name: "Hana Kirana",
+    handle: "@hanajournal",
+    role: "Cafe Hopper & Studygram",
+    location: "Bandung",
+    followers: "18.7K+",
+    avgViews: "13.4K+",
+    pkgName: "Weekend Cafe Story + Reels",
+    pkgPrice: 680000,
+    singleName: "Aesthetic Vlog + Story",
+    singlePrice: 340000,
+  },
   wellness: {
     name: "Alya Run Club",
     handle: "@alyamoves",
@@ -98,8 +146,10 @@ const PREVIEW_SAMPLES: Record<
 
 export default function ThemeShowcaseCard() {
   const [selectedTheme, setSelectedTheme] = useState<ThemeId>("default");
+  const [selectedPlan, setSelectedPlan] = useState<"single" | "bundle">("bundle");
   const theme = getThemeTokens(selectedTheme);
   const sample = PREVIEW_SAMPLES[selectedTheme];
+  const activeTotal = selectedPlan === "bundle" ? sample.pkgPrice : sample.singlePrice;
 
   return (
     <div className="space-y-4">
@@ -107,7 +157,7 @@ export default function ThemeShowcaseCard() {
       <div
         role="tablist"
         aria-label="Pilih pratinjau tema KOL"
-        className="flex flex-wrap gap-1.5"
+        className="flex items-center sm:flex-wrap gap-1.5 overflow-x-auto sm:overflow-visible pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {THEME_LIST.map((item) => {
           const active = item.id === selectedTheme;
@@ -119,7 +169,7 @@ export default function ThemeShowcaseCard() {
               aria-selected={active}
               onClick={() => setSelectedTheme(item.id)}
               className={cn(
-                "min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5132]",
+                "shrink-0 min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5132]",
                 active
                   ? "bg-[#141413] text-white border-[#141413]"
                   : "bg-white hover:bg-[#F2EFE9] text-[#141413] border-[#D4CFC4]"
@@ -138,13 +188,18 @@ export default function ThemeShowcaseCard() {
       {/* Live themed card preview */}
       <div
         className={cn(
-          "p-5 sm:p-6 rounded-2xl border transition-all duration-200",
+          "p-5 sm:p-6 border transition-all duration-200",
+          theme.previewRadiusClass,
           theme.pageBg,
           theme.id === "neobrutalism"
             ? "border-2 border-black shadow-[5px_5px_0_0_#000]"
-            : theme.isDark
-              ? "border-[#2C3A52]"
-              : "border-[#D4CFC4] shadow-sm"
+            : theme.id === "pop"
+              ? "border-2 border-[#1B1D4E] shadow-[4px_4px_0_0_#1B1D4E]"
+              : theme.id === "swiss"
+                ? "border-2 border-[#111111]"
+                : theme.isDark
+                  ? "border-[#2C3A52]"
+                  : "border-[#D4CFC4] shadow-sm"
         )}
       >
         <div className="flex items-start justify-between gap-3 pb-4 border-b border-current/15">
@@ -191,10 +246,30 @@ export default function ThemeShowcaseCard() {
         </div>
 
         <div className="space-y-2.5">
-          <div className={cn("p-3 flex items-center justify-between gap-2", theme.card)}>
-            <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-bold truncate">{sample.singleName}</p>
-              <p className={cn("text-[11px]", theme.mutedText)}>Layanan Satuan</p>
+          <button
+            type="button"
+            aria-pressed={selectedPlan === "single"}
+            onClick={() => setSelectedPlan("single")}
+            className={cn(
+              "w-full p-3 flex items-center justify-between gap-2 text-left cursor-pointer transition-all",
+              selectedPlan === "single" ? theme.cardSelected : cn(theme.card, theme.cardHover),
+              theme.ringFocus
+            )}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "w-5 h-5 flex items-center justify-center shrink-0",
+                  selectedPlan === "single" ? theme.checkboxChecked : theme.checkboxUnchecked
+                )}
+              >
+                <Check size={12} strokeWidth={3} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-bold truncate">{sample.singleName}</p>
+                <p className={cn("text-[11px]", theme.mutedText)}>Layanan Satuan</p>
+              </div>
             </div>
             <span
               className={cn(
@@ -204,19 +279,24 @@ export default function ThemeShowcaseCard() {
             >
               {formatRupiah(sample.singlePrice)}
             </span>
-          </div>
+          </button>
 
-          <div
+          <button
+            type="button"
+            aria-pressed={selectedPlan === "bundle"}
+            onClick={() => setSelectedPlan("bundle")}
             className={cn(
-              "p-3.5 flex items-center justify-between gap-2",
-              theme.cardSelected
+              "w-full p-3.5 flex items-center justify-between gap-2 text-left cursor-pointer transition-all",
+              selectedPlan === "bundle" ? theme.cardSelected : cn(theme.card, theme.cardHover),
+              theme.ringFocus
             )}
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <span
+                aria-hidden="true"
                 className={cn(
                   "w-5 h-5 flex items-center justify-center shrink-0",
-                  theme.checkboxChecked
+                  selectedPlan === "bundle" ? theme.checkboxChecked : theme.checkboxUnchecked
                 )}
               >
                 <Check size={12} strokeWidth={3} />
@@ -224,24 +304,31 @@ export default function ThemeShowcaseCard() {
               <div className="min-w-0">
                 <p className="text-xs sm:text-sm font-bold truncate">{sample.pkgName}</p>
                 <p className={cn("text-[11px]", theme.mutedText)}>
-                  Terpilih di kalkulator estimasi
+                  {selectedPlan === "bundle"
+                    ? "Terpilih di kalkulator estimasi"
+                    : "Klik untuk hitung paket"}
                 </p>
               </div>
             </div>
             <span className="font-mono text-sm font-extrabold tabular-price shrink-0">
               {formatRupiah(sample.pkgPrice)}
             </span>
-          </div>
+          </button>
         </div>
 
         <div className="mt-4 pt-3.5 border-t border-current/15 flex items-center justify-between gap-3">
-          <span className={cn("font-mono text-xs truncate", theme.mutedText)}>
-            myratecard.web.id/{sample.handle.replace("@", "")}
-          </span>
+          <div className="min-w-0">
+            <span className={cn("block font-mono text-[10px] uppercase tracking-wider", theme.mutedText)}>
+              Estimasi aktif
+            </span>
+            <span className="font-mono text-sm font-extrabold tabular-price">
+              {formatRupiah(activeTotal)}
+            </span>
+          </div>
           <Link
-            href="/demo"
+            href={`/demo?theme=${selectedTheme}`}
             className={cn(
-              "px-3 py-1.5 text-xs font-bold inline-flex items-center gap-1.5 shrink-0",
+              "px-3.5 py-2 text-xs font-bold inline-flex items-center gap-1.5 shrink-0",
               theme.primaryButton,
               theme.ringFocus
             )}
