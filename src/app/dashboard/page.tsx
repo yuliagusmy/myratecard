@@ -4,7 +4,10 @@ import { redirect } from "next/navigation";
 import RateCardEditor from "@/components/dashboard/RateCardEditor";
 import { isAdminEmail } from "@/lib/admin";
 import { auth } from "@/lib/auth";
-import { getOrCreateRateCardForUser } from "@/lib/rate-card-service";
+import {
+  getOrCreateRateCardForUser,
+  getRateCardStatsForUser,
+} from "@/lib/rate-card-service";
 
 export const dynamic = "force-dynamic";
 
@@ -37,16 +40,20 @@ export default async function DashboardPage() {
     redirect("/login?next=/dashboard");
   }
 
-  const rateCard = await getOrCreateRateCardForUser({
-    id: session.user.id,
-    name: session.user.name,
-    email: session.user.email,
-    image: session.user.image,
-  });
+  const [rateCard, stats] = await Promise.all([
+    getOrCreateRateCardForUser({
+      id: session.user.id,
+      name: session.user.name,
+      email: session.user.email,
+      image: session.user.image,
+    }),
+    getRateCardStatsForUser(session.user.id),
+  ]);
 
   return (
     <RateCardEditor
       initialData={rateCard}
+      initialStats={stats}
       userEmail={session.user.email}
       userName={session.user.name || rateCard.creatorName}
       isAdmin={isAdminEmail(session.user.email)}

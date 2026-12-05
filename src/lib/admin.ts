@@ -17,6 +17,8 @@ export interface AdminCreatorRow {
   theme: ThemeId | null;
   isPublished: boolean | null;
   avatarUrl: string | null;
+  viewCount: number;
+  waClickCount: number;
   rateCardUpdatedAt: string | null;
 }
 
@@ -25,6 +27,8 @@ export interface AdminDashboardStats {
   totalRateCards: number;
   publishedCount: number;
   draftCount: number;
+  totalViews: number;
+  totalWaClicks: number;
   uploadFileCount: number;
   uploadTotalBytes: number;
 }
@@ -74,6 +78,8 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
         totalRateCards: 0,
         publishedCount: 0,
         draftCount: 0,
+        totalViews: 0,
+        totalWaClicks: 0,
         uploadFileCount: uploadStats.fileCount,
         uploadTotalBytes: uploadStats.totalBytes,
       },
@@ -93,6 +99,8 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
       theme: rateCard.theme,
       isPublished: rateCard.isPublished,
       avatarUrl: rateCard.avatarUrl,
+      viewCount: rateCard.viewCount,
+      waClickCount: rateCard.waClickCount,
       rateCardUpdatedAt: rateCard.updatedAt,
     })
     .from(user)
@@ -102,10 +110,16 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
   let totalRateCards = 0;
   let publishedCount = 0;
   let draftCount = 0;
+  let totalViews = 0;
+  let totalWaClicks = 0;
 
   const creators: AdminCreatorRow[] = rows.map((row) => {
+    const viewCount = row.viewCount ?? 0;
+    const waClickCount = row.waClickCount ?? 0;
     if (row.rateCardId) {
       totalRateCards += 1;
+      totalViews += viewCount;
+      totalWaClicks += waClickCount;
       if (row.isPublished) {
         publishedCount += 1;
       } else {
@@ -124,6 +138,8 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
       theme: row.theme,
       isPublished: row.isPublished,
       avatarUrl: row.avatarUrl,
+      viewCount,
+      waClickCount,
       rateCardUpdatedAt: row.rateCardUpdatedAt
         ? row.rateCardUpdatedAt.toISOString()
         : null,
@@ -136,6 +152,8 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
       totalRateCards,
       publishedCount,
       draftCount,
+      totalViews,
+      totalWaClicks,
       uploadFileCount: uploadStats.fileCount,
       uploadTotalBytes: uploadStats.totalBytes,
     },

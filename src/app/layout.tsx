@@ -48,6 +48,21 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL || "https://myratecard.web.id"
   ),
+  openGraph: {
+    title: "MyRateCard | Rate Card & Media Kit Gratis untuk KOL Indonesia",
+    description:
+      "Satu link rate card rapi dengan 10 tema KOL, kalkulator estimasi WhatsApp, dan ekspor PDF A4.",
+    url: "https://myratecard.web.id",
+    siteName: "MyRateCard",
+    locale: "id_ID",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MyRateCard | Rate Card & Media Kit Gratis untuk KOL Indonesia",
+    description:
+      "Satu link rate card rapi dengan 10 tema KOL, kalkulator estimasi WhatsApp, dan ekspor PDF A4.",
+  },
 };
 
 export default function RootLayout({

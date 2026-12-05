@@ -101,6 +101,36 @@ export default function RateCardView({
   }`;
 
   useEffect(() => {
+    if (isDemo || !data.username || data.username === "demo") return;
+    const payload = JSON.stringify({ username: data.username, event: "view" });
+    fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {});
+  }, [data.username, isDemo]);
+
+  const trackEvent = (event: "view" | "wa_click") => {
+    if (isDemo || !data.username || data.username === "demo") return;
+    const payload = JSON.stringify({ username: data.username, event });
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+        const blob = new Blob([payload], { type: "application/json" });
+        if (navigator.sendBeacon("/api/track", blob)) return;
+      }
+    } catch {
+      // Fallback ke fetch di bawah
+    }
+    fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {});
+  };
+
+  useEffect(() => {
     const target =
       document.getElementById("estimator-summary") ??
       document.getElementById("estimator");
@@ -192,6 +222,7 @@ export default function RateCardView({
 
   const handleWhatsAppBooking = () => {
     if (!whatsappClean) return;
+    trackEvent("wa_click");
     try {
       confetti({
         particleCount: 55,
@@ -229,6 +260,7 @@ export default function RateCardView({
 
   const handleDiscussManagement = (packageName: string, priceRange: string) => {
     if (!whatsappClean) return;
+    trackEvent("wa_click");
     const greetingTarget = data.instagramHandle
       ? `${data.creatorName} (${data.instagramHandle})`
       : data.creatorName;

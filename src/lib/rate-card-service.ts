@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { and, eq, ne } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { db, isDatabaseConfigured } from "@/db";
 import { rateCard } from "@/db/schema";
 import { createStarterRateCard, DEMO_RATE_CARD } from "@/lib/presets";
@@ -299,4 +299,75 @@ export async function saveRateCardForUser(
   }
 
   return { ok: true, data: normalizedPayload };
+}
+
+export async function getRateCardStatsForUser(userId: string): Promise<{
+  viewCount: number;
+  waClickCount: number;
+}> {
+  if (!isDatabaseConfigured()) {
+    return { viewCount: 0, waClickCount: 0 };
+  }
+
+  try {
+    const rows = await db
+      .select({
+        viewCount: rateCard.viewCount,
+        waClickCount: rateCard.waClickCount,
+      })
+      .from(rateCard)
+      .where(eq(rateCard.userId, userId))
+      .limit(1);
+
+    return rows[0] ?? { viewCount: 0, waClickCount: 0 };
+  } catch {
+    return { viewCount: 0, waClickCount: 0 };
+  }
+}
+
+export async function incrementRateCardStat(
+  rawUsername: string,
+  event: "view" | "wa_click"
+): Promise<boolean> {
+  const normalized = rawUsername.trim().toLowerCase().replace(/^@+/, "");
+  if (!normalized || normalized === "demo" || !isDatabaseConfigured()) {
+    return false;
+  }
+
+  try {
+    await db
+      .update(rateCard)
+      .set(
+        event === "view"
+          ? { viewCount: sql`${rateCard.viewCount} + 1` }
+          : { waClickCount: sql`${rateCard.waClickCount} + 1` }
+      )
+      .where(and(eq(rateCard.username, normalized), eq(rateCard.isPublished, true)));
+    return true;
+  } catch (error) {
+    console.error("[rate-card] Failed to increment stat:", error);
+    return false;
+  }
+}
+
+export async function getPublishedUsernamesForSitemap(): Promise<
+  { username: string; updatedAt: Date }[]
+> {
+  if (!isDatabaseConfigured()) {
+    return [];
+  }
+
+  try {
+    return await db
+      .select({
+        username: rateCard.username,
+        updatedAt: rateCard.updatedAt,
+      })
+      .from(rateCard)
+      .where(eq(rateCard.isPublished, true))
+      .orderBy(desc(rateCard.updatedAt))
+      .limit(5000);
+  } catch {
+    return [];
+  }
 }

@@ -17,6 +17,7 @@ import {
   ImagePlus,
   Loader2,
   LogOut,
+  MessageCircle,
   Palette,
   Plus,
   Save,
@@ -45,6 +46,10 @@ import RateCardView from "@/components/rate-card/RateCardView";
 
 interface RateCardEditorProps {
   initialData: RateCardData;
+  initialStats?: {
+    viewCount: number;
+    waClickCount: number;
+  };
   userEmail: string;
   userName: string;
   isAdmin?: boolean;
@@ -68,6 +73,7 @@ const textareaClass =
 
 export default function RateCardEditor({
   initialData,
+  initialStats = { viewCount: 0, waClickCount: 0 },
   userEmail,
   userName,
   isAdmin = false,
@@ -94,6 +100,17 @@ export default function RateCardEditor({
     reason?: string;
   }>({ username: initialData.username, checking: false, available: true });
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const saveStateRef = useRef<{
+    isDirty: boolean;
+    saving: boolean;
+    available: boolean;
+    save: () => void;
+  }>({
+    isDirty: false,
+    saving: false,
+    available: true,
+    save: () => {},
+  });
 
   const isDirty = JSON.stringify(form) !== savedSnapshot;
   const host = getDisplayHost();
@@ -107,14 +124,6 @@ export default function RateCardEditor({
       : checkedUsernameResult.username === trimmedUsername
         ? checkedUsernameResult
         : { checking: true, available: true, reason: undefined };
-
-  useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowPreview(false);
-    };
-    window.addEventListener("keydown", handleEsc);
-    return () => window.removeEventListener("keydown", handleEsc);
-  }, []);
 
   useEffect(() => {
     if (!trimmedUsername || trimmedUsername === savedUsername) {
@@ -193,6 +202,43 @@ export default function RateCardEditor({
       setSaving(false);
     }
   };
+
+  useEffect(() => {
+    saveStateRef.current = {
+      isDirty,
+      saving,
+      available: usernameStatus.available,
+      save: handleSave,
+    };
+  });
+
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!saveStateRef.current.isDirty) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowPreview(false);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        const state = saveStateRef.current;
+        if (state.isDirty && !state.saving && state.available) {
+          state.save();
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -397,6 +443,44 @@ export default function RateCardEditor({
               Status: {form.isPublished ? "Publik (Bisa diakses brand)" : "Draft (Disembunyikan)"}
             </span>
           </label>
+        </div>
+
+        {/* Lightweight Analytics & Keyboard Shortcut Bar */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="bg-white border border-[#D4CFC4] rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold text-[#4A4A46]">
+                Kunjungan Rate Card
+              </p>
+              <p className="font-mono text-lg sm:text-xl font-extrabold text-[#141413] tabular-price">
+                {initialStats.viewCount}
+              </p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-[#EAF3EE] text-[#0F5132] flex items-center justify-center shrink-0">
+              <Eye size={17} aria-hidden="true" />
+            </div>
+          </div>
+
+          <div className="bg-white border border-[#D4CFC4] rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold text-[#4A4A46]">
+                Klik Pesan WhatsApp
+              </p>
+              <p className="font-mono text-lg sm:text-xl font-extrabold text-[#0F5132] tabular-price">
+                {initialStats.waClickCount}
+              </p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-[#EAF3EE] text-[#0F5132] flex items-center justify-center shrink-0">
+              <MessageCircle size={17} aria-hidden="true" />
+            </div>
+          </div>
+
+          <div className="col-span-2 sm:col-span-1 bg-[#F2EFE9] border border-[#D4CFC4] rounded-xl px-4 py-3 flex items-center justify-between gap-2 text-xs text-[#4A4A46]">
+            <span>Simpan cepat lewat keyboard</span>
+            <kbd className="px-2 py-1 bg-white border border-[#C6C0B4] rounded font-mono text-[11px] font-bold text-[#141413]">
+              Ctrl + S
+            </kbd>
+          </div>
         </div>
 
         {/* Feedback Banner */}

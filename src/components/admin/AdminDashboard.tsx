@@ -296,7 +296,9 @@ export default function AdminDashboard({
             <p className="mt-2 font-mono text-2xl sm:text-3xl font-extrabold text-[#0F5132]">
               {data.stats.publishedCount}
             </p>
-            <p className="mt-1 text-xs text-[#5E5B54]">Tampil publik</p>
+            <p className="mt-1 text-xs text-[#5E5B54]">
+              {data.stats.totalViews} views, {data.stats.totalWaClicks} klik WA
+            </p>
           </div>
 
           <div className="bg-white border border-[#D4CFC4] rounded-2xl p-4 sm:p-5">
@@ -429,6 +431,11 @@ export default function AdminDashboard({
                         <span>Daftar: {formatDateTime(item.userCreatedAt)}</span>
                         {item.rateCardUpdatedAt ? (
                           <span>Update card: {formatDateTime(item.rateCardUpdatedAt)}</span>
+                        ) : null}
+                        {item.rateCardId ? (
+                          <span className="font-mono text-[#0F5132] font-semibold">
+                            {item.viewCount} views / {item.waClickCount} klik WA
+                          </span>
                         ) : null}
                       </div>
                     </div>

@@ -41,6 +41,13 @@ export async function generateMetadata(props: {
         `Lihat daftar layanan, paket bundling, dan kalkulator estimasi ${data.creatorName}.`,
       type: "profile",
     },
+    twitter: {
+      card: "summary_large_image",
+      title: `${data.creatorName} - Media Kit & Rate Card ${data.year}`,
+      description:
+        data.about ||
+        `Lihat daftar layanan, paket bundling, dan kalkulator estimasi ${data.creatorName}.`,
+    },
   };
 }
 
