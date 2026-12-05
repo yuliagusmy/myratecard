@@ -30,7 +30,7 @@ import {
   normalizeSocialUrl,
   sanitizeWhatsappNumber,
 } from "@/lib/utils";
-import { InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
+import { BrandMark, InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
 
 interface RateCardViewProps {
   data: RateCardData;
@@ -1163,15 +1163,21 @@ export default function RateCardView({
 
       {/* Footer attribution */}
       <footer className={cn("py-6 text-center text-xs print:hidden", theme.sectionDivider, theme.mutedText)}>
-        <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <span>
             Rate Card {data.year} milik {data.creatorName}
           </span>
           <Link
             href="/"
-            className={cn("font-semibold underline underline-offset-4 hover:opacity-80", theme.bodyText)}
+            className={cn(
+              "inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-85",
+              theme.cardMuted,
+              theme.bodyText,
+              theme.ringFocus
+            )}
           >
-            Buat halaman rate card gratis di myratecard.web.id
+            <BrandMark size={16} />
+            <span>Dibuat gratis dengan myratecard.web.id</span>
           </Link>
         </div>
       </footer>

@@ -290,7 +290,7 @@ export default function RateCardPrintView({
                 <span>
                   Media Kit &amp; Rate Card {data.year} | {data.instagramHandle || data.creatorName}
                 </span>
-                <span>Halaman 1 / 2</span>
+                <span>Dibuat dengan myratecard.web.id | Halaman 1 / 2</span>
               </div>
             </article>
           </div>
@@ -486,7 +486,7 @@ export default function RateCardPrintView({
 
                 <div className="flex items-center justify-between font-mono text-[11px] font-bold">
                   <span>Kalkulator Interaktif: {publicDisplayUrl}</span>
-                  <span>Halaman 2 / 2</span>
+                  <span>myratecard.web.id | Halaman 2 / 2</span>
                 </div>
               </div>
             </article>

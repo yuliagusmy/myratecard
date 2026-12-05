@@ -82,6 +82,10 @@ export function getDisplayHost(): string {
   return base;
 }
 
+export function getDonateUrl(): string {
+  return process.env.NEXT_PUBLIC_DONATE_URL?.trim() || "";
+}
+
 export function createClientId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }

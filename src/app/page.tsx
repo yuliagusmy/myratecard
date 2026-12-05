@@ -2,12 +2,14 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import {
   Calculator,
+  Coffee,
   FileText,
   Palette,
   Share2,
 } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { THEME_LIST } from "@/lib/themes";
+import { getDonateUrl } from "@/lib/utils";
 import { BrandMark } from "@/components/icons";
 import ThemeShowcaseCard from "@/components/landing/ThemeShowcaseCard";
 
@@ -50,6 +52,8 @@ export default async function HomePage() {
   } catch {
     isLoggedIn = false;
   }
+
+  const donateUrl = getDonateUrl();
 
   return (
     <div className="min-h-screen bg-[#F8F7F4] text-[#141413] flex flex-col">
@@ -293,6 +297,33 @@ export default async function HomePage() {
                 {isLoggedIn ? "Ke Dashboard" : "Mulai Sekarang"}
               </Link>
             </div>
+
+            {donateUrl ? (
+              <div className="p-5 rounded-2xl bg-[#F8F7F4] border border-[#D4CFC4] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#EAF3EE] text-[#0F5132] flex items-center justify-center shrink-0">
+                    <Coffee size={18} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-extrabold text-[#141413]">
+                      Dukung Operasional Server Gratis
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#4A4A46] mt-0.5 leading-relaxed">
+                      MyRateCard gratis untuk semua kreator. Jika terbantu, kamu bisa ikut patungan biaya domain dan server lewat Trakteer.
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href={donateUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 min-h-[42px] px-4 py-2 bg-white hover:bg-[#EAF3EE] text-[#141413] border border-[#BDB7AA] text-xs sm:text-sm font-bold rounded-xl inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5132]"
+                >
+                  <Coffee size={15} aria-hidden="true" />
+                  <span>Dukung via Trakteer</span>
+                </a>
+              </div>
+            ) : null}
           </div>
         </section>
       </main>
@@ -308,6 +339,16 @@ export default async function HomePage() {
             <Link href="/demo" className="hover:text-[#141413] transition-colors">
               Demo Interaktif
             </Link>
+            {donateUrl ? (
+              <a
+                href={donateUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#141413] transition-colors"
+              >
+                Dukung Server
+              </a>
+            ) : null}
             <Link href="/login" className="hover:text-[#141413] transition-colors">
               Masuk
             </Link>

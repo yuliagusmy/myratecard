@@ -8,6 +8,7 @@ import {
   Briefcase,
   Check,
   CheckCircle2,
+  Coffee,
   Copy,
   ExternalLink,
   Eye,
@@ -33,6 +34,7 @@ import {
   createClientId,
   formatRupiah,
   getDisplayHost,
+  getDonateUrl,
   getInitials,
   getPublicRateCardUrl,
 } from "@/lib/utils";
@@ -91,6 +93,7 @@ export default function RateCardEditor({
 
   const isDirty = JSON.stringify(form) !== savedSnapshot;
   const host = getDisplayHost();
+  const donateUrl = getDonateUrl();
   const savedUsername = JSON.parse(savedSnapshot).username as string;
   const trimmedUsername = form.username.trim().toLowerCase();
 
@@ -1974,6 +1977,29 @@ export default function RateCardEditor({
                 </div>
               </div>
             ) : null}
+          </div>
+        ) : null}
+
+        {donateUrl ? (
+          <div className="bg-white border border-[#D4CFC4] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#EAF3EE] text-[#0F5132] flex items-center justify-center shrink-0">
+                <Coffee size={17} aria-hidden="true" />
+              </div>
+              <p className="text-xs sm:text-sm text-[#4A4A46] leading-relaxed">
+                <strong className="text-[#141413]">MyRateCard 100% gratis.</strong>{" "}
+                Terbantu untuk kerja sama brand? Dukung biaya server &amp; domain.
+              </p>
+            </div>
+            <a
+              href={donateUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 min-h-[40px] px-4 py-2 bg-[#F8F7F4] hover:bg-[#EAF3EE] text-[#141413] border border-[#C6C0B4] text-xs font-bold rounded-xl inline-flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5132]"
+            >
+              <Coffee size={14} aria-hidden="true" />
+              <span>Traktir via Trakteer</span>
+            </a>
           </div>
         ) : null}
       </div>
